@@ -1,15 +1,11 @@
-use std::borrow::Cow;
-
-use fancy_regex::Captures;
 #[cfg(feature = "jiff")]
-use num_traits::cast;
-
-#[cfg(feature = "jiff")]
-use crate::helper::date::{
-    excel_to_date_time_jiff,
-    excel_to_date_time_parts,
+use crate::helper::{
+    date::{
+        excel_to_date_time_jiff,
+        excel_to_date_time_parts,
+    },
+    utils::compile_regex,
 };
-use crate::helper::utils::compile_regex;
 
 const DATE_FORMAT_REPLACEMENTS: &[(&str, &str)] = &[
     // first remove escapes related to non-format characters
@@ -54,7 +50,9 @@ const DATE_FORMAT_REPLACEMENTS_24: &[(&str, &str)] = &[("hh", "%H"), ("h", "%-H"
 const DATE_FORMAT_REPLACEMENTS_12: &[(&str, &str)] = &[("hh", "%I"), ("h", "%-I")];
 
 #[cfg(feature = "jiff")]
-pub(crate) fn format_as_date(value: f64, format: &str) -> crate::Result<Cow<'_, str>> {
+pub(crate) fn format_as_date(value: f64, format: &str) -> crate::Result<std::borrow::Cow<'_, str>> {
+    use std::borrow::Cow;
+
     let format = Cow::Borrowed(format);
 
     // strip off first part containing e.g. [$-F800] or [$USD-409]
@@ -80,7 +78,7 @@ pub(crate) fn format_as_date(value: f64, format: &str) -> crate::Result<Cow<'_, 
     // OpenOffice.org uses upper-case number formats, e.g. 'YYYY', convert to
     // lower-case;    but we don't want to change any quoted strings
     let re = compile_regex!(r#"(?:^|")([^"]*)(?:$|")"#);
-    let format = re.replace_all(&format, |caps: &Captures| {
+    let format = re.replace_all(&format, |caps: &fancy_regex::Captures| {
         let caps_string = caps.get(0).unwrap().as_str();
         caps_string.to_lowercase()
     });
@@ -124,7 +122,7 @@ pub(crate) fn format_as_date(value: f64, format: &str) -> crate::Result<Cow<'_, 
     // escape any quoted characters so that DateTime format() will render them
     // correctly
     let re = compile_regex!(r#""(.*)""#);
-    let format = re.replace_all(&format, |caps: &Captures| {
+    let format = re.replace_all(&format, |caps: &fancy_regex::Captures| {
         let caps_string = caps.get(0).unwrap().as_str();
         caps_string.to_lowercase()
     });
@@ -225,6 +223,8 @@ fn replace_seconds(block: &str) -> String {
 /// `1.9999999` gives 48 hours and not 47.
 #[cfg(feature = "jiff")]
 fn elapsed_seconds(value: f64) -> i64 {
+    use num_traits::cast;
+
     let (_, days, time) = excel_to_date_time_parts(value);
     let seconds: i64 = cast((time * (24.0 * 60.0 * 60.0)).round())
         .expect("this cast should never fail because `time` should be a value between 0 and 1");

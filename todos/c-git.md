@@ -18,7 +18,7 @@
 - [x] Fix Spelling mistakes "typos"
 - [ ] Add non-exhaustive for error types https://github.com/MathNya/umya-spreadsheet/pull/403
 - [ ] Remove allows https://github.com/MathNya/umya-spreadsheet/issues/457
-- [ ] "Fix" crate feature `jiff`. Code is currently unable to compile without this feature enabled. Not sure how we missed this. Need to also add a CI job to run clippy with default features set to false to ensure this never happens again.
+- [x] "Fix" crate feature `jiff`. Code is currently unable to compile without this feature enabled. Not sure how we missed this. Need to also add a CI job to run clippy with default features set to false to ensure this never happens again.
 
 # Other non-breaking changes
 

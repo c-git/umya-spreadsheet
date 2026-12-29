@@ -154,12 +154,16 @@ pub fn to_formatted_string<S: AsRef<str>, P: AsRef<str>>(
 
     let reparsed = value.parse::<f64>().unwrap_or(0.0);
 
-    if get_date_time_regex()
-        .is_match(&format_codes(&format))
-        .unwrap_or(false)
+    if cfg!(feature = "jiff")
+        && get_date_time_regex()
+            .is_match(&format_codes(&format))
+            .unwrap_or(false)
     {
         // datetime format
-        value = date_formatter::format_as_date(reparsed, &format)?;
+        #[cfg(feature = "jiff")]
+        {
+            value = date_formatter::format_as_date(reparsed, &format)?;
+        }
     } else if let Some(conv_format) = (format.starts_with('"') && format.ends_with('"'))
         .then(|| format.trim_matches('"').parse::<f64>().ok())
         .flatten()

@@ -5,7 +5,6 @@ use chrono::{
 };
 #[cfg(feature = "jiff")]
 use jiff::ToSpan as _;
-use num_traits::cast;
 
 pub const CALENDAR_WINDOWS_1900: &str = "1900";
 pub const CALENDAR_MAC_1904: &str = "1904";
@@ -54,6 +53,8 @@ pub const DEFAULT_TIMEZONE: &str = "UTC";
 #[must_use]
 #[cfg(feature = "chrono")]
 pub fn excel_to_date_time_chrono(excel_timestamp: f64) -> NaiveDateTime {
+    use num_traits::cast;
+
     let base_date = if excel_timestamp < 61f64 {
         // Allow adjustment for 1900 Leap Year in MS Excel
         NaiveDateTime::parse_from_str("1899-12-31 00:00:00", "%Y-%m-%d %T").unwrap()
@@ -136,6 +137,8 @@ pub fn excel_to_date_time_chrono(excel_timestamp: f64) -> NaiveDateTime {
 #[cfg(feature = "jiff")]
 #[must_use]
 pub fn excel_to_date_time_parts(excel_timestamp: f64) -> (jiff::civil::Date, i64, f64) {
+    use num_traits::cast;
+
     let base_date = if excel_timestamp < 61f64 {
         // Allow adjustment for 1900 Leap Year in MS Excel
         jiff::civil::date(1899, 12, 31)
@@ -209,6 +212,8 @@ pub fn excel_to_date_time_parts(excel_timestamp: f64) -> (jiff::civil::Date, i64
 /// ```
 #[cfg(feature = "jiff")]
 pub fn excel_to_date_time_jiff(excel_timestamp: f64) -> crate::Result<jiff::civil::DateTime> {
+    use num_traits::cast;
+
     // Use statement put here as this code is conditional to avoid an unused
     // global import when the feature is not enabled
     use crate::XlsxErrorContext as _;
@@ -267,6 +272,8 @@ pub fn excel_to_date_time_jiff(excel_timestamp: f64) -> crate::Result<jiff::civi
 #[must_use]
 #[cfg(feature = "jiff")]
 pub fn excel_to_date_time_jiff_millisecond(excel_timestamp: f64) -> jiff::civil::DateTime {
+    use num_traits::cast;
+
     let (base_date, days, time) = excel_to_date_time_parts(excel_timestamp);
     let milliseconds: i64 = cast(time * 24.0 * 60.0 * 60.0 * 1000.0).unwrap();
 
@@ -728,6 +735,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "jiff")]
     fn excel_to_date_time_fails() {
         let actual = excel_to_date_time_jiff(123_456_789.0);
         assert!(

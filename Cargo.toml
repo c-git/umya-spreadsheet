@@ -44,7 +44,7 @@ rstest = { version = "0.26.1", default-features = false }
 [features]
 default = ["jiff"]
 
-## Enables jiff support and related functions
+## Enables jiff support and related functions including formatting cell values that require date formatting
 jiff = ["dep:jiff"]
 
 ## Enables chrono support and related functions
