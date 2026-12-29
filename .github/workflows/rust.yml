@@ -51,3 +51,19 @@ jobs:
         run: |
           cargo +nightly fmt --all --check
           rustfmt +nightly --check --edition 2024 --config skip_children=true src/structs/*.rs
+  no-features:
+    # Ensure the crate compiles when no features are enabled
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Rust
+        run: rustup component add clippy
+      - name: Check Rust version
+        run: |
+          rustc --version
+          cargo --version
+          cargo clippy --version
+      - name: Run clippy without default features enabled
+        run: |
+          cargo clippy --no-default-features --all-targets -- -D warnings # Includes test when `all-targets` is set
